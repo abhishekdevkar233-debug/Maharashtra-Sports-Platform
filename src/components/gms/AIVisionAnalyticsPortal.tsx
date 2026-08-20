@@ -5,7 +5,7 @@ import {
   ChevronRight, Play, Pause, SkipBack, SkipForward, CheckCircle2, Clock, XCircle, Sparkles,
   TrendingUp, Target, Activity, Download, Share2, Film, Zap, Eye,
   ScanFace, Crosshair, Gauge, Navigation2, Footprints, HeartPulse,
-  Flame, Timer, ShieldAlert, BarChart3, Save, GitCompareArrows,
+  Flame, Timer, ShieldAlert, BarChart3, Save, GitCompareArrows, CircleDot,
 } from "lucide-react";
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
@@ -95,7 +95,7 @@ function Dashboard({ analyses, onGo, onOpenAnalysis }: { analyses: AnalysisRow[]
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
         {[
-          { icon: Upload, label: "Upload Video", desc: "Analyze recorded match or training footage", action: () => onGo("video-analysis", "upload") },
+          { icon: Upload, label: "New Analysis", desc: "Choose a sport and start an AI-powered video analysis", action: () => onGo("video-analysis", "hub") },
           { icon: Camera, label: "Live Camera", desc: "Run real-time AI analysis from a connected camera", action: () => onGo("video-analysis", "live") },
           { icon: History, label: "Analysis History", desc: "Browse and revisit past AI analyses", action: () => onGo("video-analysis", "history") },
         ].map(a => (
@@ -386,6 +386,237 @@ function HistoryTab({ analyses, onOpenAnalysis }: { analyses: AnalysisRow[]; onO
   );
 }
 
+/* ── Sport Analysis Selection Hub ────────────────────────────────── */
+
+type SportCardKey = "upload" | "football" | "comparison";
+type SportCardData = {
+  key: SportCardKey; category: string; icon: typeof Footprints;
+  title: string; description: string; features: string[]; cta: string;
+};
+
+const SPORT_CARDS: SportCardData[] = [
+  {
+    key: "upload", category: "Athletics", icon: Footprints,
+    title: "100m Sprint Analysis",
+    description: "Analyze sprint performance using AI-powered video tracking, motion analysis and athlete performance metrics.",
+    features: ["Athlete Tracking", "Speed & Acceleration", "Running Technique", "Performance Score"],
+    cta: "Start Analysis",
+  },
+  {
+    key: "football", category: "Football", icon: CircleDot,
+    title: "Football Analysis",
+    description: "Analyze football matches and training sessions using AI-powered player tracking, movement analysis and tactical insights.",
+    features: ["Player Tracking", "Movement Analysis", "Passing & Possession Insights", "Tactical Analysis"],
+    cta: "Start Analysis",
+  },
+  {
+    key: "comparison", category: "Analytics", icon: GitCompareArrows,
+    title: "Performance Comparison",
+    description: "Compare athlete performances across sessions, videos, events and performance metrics.",
+    features: ["Athlete vs Athlete", "Session vs Session", "Metric Comparison", "Performance Trends"],
+    cta: "Compare Performance",
+  },
+];
+
+function SportCard({ data, onSelect }: { data: SportCardData; onSelect: () => void }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <button
+      onClick={onSelect}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      className="text-left rounded-2xl p-6 flex flex-col transition-all duration-300"
+      style={{
+        background: hover
+          ? "linear-gradient(160deg, rgba(56,189,248,0.13), rgba(52,211,153,0.05))"
+          : "linear-gradient(160deg, rgba(56,189,248,0.06), rgba(255,255,255,0.02))",
+        border: `1px solid ${hover ? "rgba(56,189,248,0.5)" : BORDER}`,
+        transform: hover ? "translateY(-4px)" : "translateY(0)",
+        boxShadow: hover ? "0 16px 40px rgba(56,189,248,0.18)" : "none",
+      }}
+    >
+      <div
+        className="h-12 w-12 rounded-xl grid place-items-center mb-4 transition-all duration-300"
+        style={{ background: "rgba(56,189,248,0.14)", boxShadow: hover ? "0 0 22px rgba(56,189,248,0.5)" : "none" }}
+      >
+        <data.icon className="h-5 w-5" style={{ color: NEON_BLUE }} />
+      </div>
+      <div className="text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: NEON_BLUE }}>{data.category}</div>
+      <div className="text-white font-black text-[17px] mb-2">{data.title}</div>
+      <p className="text-[12.5px] leading-relaxed mb-4" style={{ color: TEXT_MUTED }}>{data.description}</p>
+      <div className="space-y-1.5 mb-5">
+        {data.features.map(f => (
+          <div key={f} className="flex items-center gap-2 text-[12px]" style={{ color: "#C7CEDB" }}>
+            <CheckCircle2 className="h-3 w-3 shrink-0" style={{ color: NEON_GREEN }} /> {f}
+          </div>
+        ))}
+      </div>
+      <div
+        className="mt-auto flex items-center justify-center gap-1.5 text-[12.5px] font-bold h-10 rounded-xl transition-all duration-300"
+        style={{
+          background: hover ? `linear-gradient(135deg, ${NEON_BLUE}, ${NEON_GREEN})` : "rgba(56,189,248,0.14)",
+          color: hover ? "#06131F" : NEON_BLUE,
+          border: `1px solid ${hover ? "transparent" : "rgba(56,189,248,0.3)"}`,
+        }}
+      >
+        {data.cta} <ChevronRight className="h-3.5 w-3.5" />
+      </div>
+    </button>
+  );
+}
+
+function SportSelectionHub({ onSelect }: { onSelect: (key: SportCardKey) => void }) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {SPORT_CARDS.map(c => (
+        <SportCard key={c.key} data={c} onSelect={() => onSelect(c.key)} />
+      ))}
+    </div>
+  );
+}
+
+function BackToHubButton({ onBack }: { onBack: () => void }) {
+  return (
+    <button onClick={onBack} className="flex items-center gap-1.5 text-[12px] font-semibold mb-4" style={{ color: TEXT_MUTED }}>
+      <ArrowLeft className="h-3.5 w-3.5" /> Back to Analysis Hub
+    </button>
+  );
+}
+
+/* ── Football Analysis (dedicated, sport-specific entry point) ──────── */
+
+const FOOTBALL_SESSION_TYPES = ["Training Session", "Practice Match", "Official Match"];
+
+function FootballAnalysisTab({ onBack }: { onBack: () => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [sessionType, setSessionType] = useState(FOOTBALL_SESSION_TYPES[0]);
+  const [team, setTeam] = useState("");
+  const [queued, setQueued] = useState(false);
+
+  function handleFile(f: File | undefined) {
+    if (!f) return;
+    setFile(f);
+    setQueued(false);
+  }
+
+  return (
+    <div className="max-w-2xl">
+      <BackToHubButton onBack={onBack} />
+      <div className="flex items-center gap-2 mb-1">
+        <CircleDot className="h-5 w-5" style={{ color: NEON_BLUE }} />
+        <h1 className="text-2xl font-black text-white">Football Analysis</h1>
+      </div>
+      <p className="text-sm mb-6" style={{ color: TEXT_MUTED }}>
+        Upload match or training footage to queue it for the Football AI engine.
+      </p>
+
+      {!queued ? (
+        <>
+          <label
+            className="flex flex-col items-center justify-center gap-3 rounded-2xl py-12 cursor-pointer transition hover:bg-white/[0.03] mb-5"
+            style={{ border: `1.5px dashed ${BORDER}` }}
+          >
+            <input type="file" accept="video/*" className="hidden" onChange={e => handleFile(e.target.files?.[0])} />
+            <div className="h-14 w-14 rounded-2xl grid place-items-center" style={{ background: "rgba(56,189,248,0.12)" }}>
+              <Upload className="h-6 w-6" style={{ color: NEON_BLUE }} />
+            </div>
+            <div className="text-white font-bold text-sm">{file ? file.name : "Click to select match footage"}</div>
+            <div className="text-[11px]" style={{ color: TEXT_MUTED }}>MP4, MOV up to 2GB</div>
+          </label>
+
+          <div className="grid grid-cols-2 gap-3 mb-5">
+            <div>
+              <label className="text-[10px] font-bold uppercase tracking-wide" style={{ color: TEXT_MUTED }}>Session type</label>
+              <select value={sessionType} onChange={e => setSessionType(e.target.value)}
+                className="w-full h-10 mt-1.5 px-3 rounded-xl text-sm text-white outline-none"
+                style={{ background: PANEL, border: `1px solid ${BORDER}` }}>
+                {FOOTBALL_SESSION_TYPES.map(m => <option key={m} value={m} style={{ background: PANEL }}>{m}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] font-bold uppercase tracking-wide" style={{ color: TEXT_MUTED }}>Team / squad name</label>
+              <input value={team} onChange={e => setTeam(e.target.value)} placeholder="e.g. Maharashtra U-19"
+                className="w-full h-10 mt-1.5 px-3 rounded-xl text-sm text-white outline-none"
+                style={{ background: PANEL, border: `1px solid ${BORDER}` }} />
+            </div>
+          </div>
+
+          <button
+            disabled={!file}
+            onClick={() => setQueued(true)}
+            className="w-full h-12 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2 transition disabled:opacity-40"
+            style={{ background: `linear-gradient(135deg, ${NEON_BLUE}, ${NEON_GREEN})`, color: "#06131F" }}
+          >
+            <Zap className="h-4 w-4" /> Start Football Analysis
+          </button>
+        </>
+      ) : (
+        <Panel className="p-6 text-center">
+          <div className="h-12 w-12 rounded-2xl grid place-items-center mx-auto mb-4" style={{ background: "rgba(52,211,153,0.15)" }}>
+            <CheckCircle2 className="h-6 w-6" style={{ color: NEON_GREEN }} />
+          </div>
+          <div className="text-white font-bold text-sm mb-1.5">Footage queued for Football AI analysis</div>
+          <p className="text-[12.5px] leading-relaxed" style={{ color: TEXT_MUTED }}>
+            {file?.name} has been queued under {sessionType}{team ? ` · ${team}` : ""}. Player tracking, movement analysis,
+            passing & possession insights, and tactical analysis will appear here once the Football AI engine is enabled.
+          </p>
+        </Panel>
+      )}
+    </div>
+  );
+}
+
+/* ── Performance Comparison (entry point + navigation structure only) ── */
+
+const COMPARISON_MODES = [
+  { icon: Users, label: "Athlete vs Athlete", desc: "Compare two athletes across the same or different sessions." },
+  { icon: History, label: "Session vs Session", desc: "Compare a single athlete's performance across sessions." },
+  { icon: BarChart3, label: "Metric Comparison", desc: "Compare specific AI metrics side by side." },
+  { icon: TrendingUp, label: "Performance Trends", desc: "Track performance trends over time." },
+];
+
+function ComparisonEntryTab({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="max-w-3xl">
+      <BackToHubButton onBack={onBack} />
+      <div className="flex items-center gap-2 mb-1">
+        <GitCompareArrows className="h-5 w-5" style={{ color: NEON_BLUE }} />
+        <h1 className="text-2xl font-black text-white">Performance Comparison</h1>
+      </div>
+      <p className="text-sm mb-6" style={{ color: TEXT_MUTED }}>
+        Compare athlete performances across sessions, videos, events and performance metrics.
+      </p>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        {COMPARISON_MODES.map(m => (
+          <Panel key={m.label} className="p-4 flex items-start gap-3">
+            <div className="h-9 w-9 rounded-lg grid place-items-center shrink-0" style={{ background: "rgba(56,189,248,0.12)" }}>
+              <m.icon className="h-4 w-4" style={{ color: NEON_BLUE }} />
+            </div>
+            <div>
+              <div className="text-white font-semibold text-[13px]">{m.label}</div>
+              <div className="text-[11.5px] mt-0.5" style={{ color: TEXT_MUTED }}>{m.desc}</div>
+            </div>
+          </Panel>
+        ))}
+      </div>
+
+      <Panel className="p-5 flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <div className="text-white font-bold text-sm">Performance Comparison module</div>
+          <p className="text-[11.5px] mt-1" style={{ color: TEXT_MUTED }}>
+            This module is under development and will let you compare athletes, sessions and metrics from your AI analysis history.
+          </p>
+        </div>
+        <button disabled className="h-10 px-4 rounded-xl font-bold text-[12.5px] inline-flex items-center gap-2 opacity-50 cursor-not-allowed"
+          style={{ background: `linear-gradient(135deg, ${NEON_BLUE}, ${NEON_GREEN})`, color: "#06131F" }}>
+          <GitCompareArrows className="h-3.5 w-3.5" /> Compare Performance
+        </button>
+      </Panel>
+    </div>
+  );
+}
+
 function VideoAnalysisSection({ sub, setSub, analyses, onLaunch, onOpenAnalysis }: {
   sub: string; setSub: (s: string) => void;
   analyses: AnalysisRow[];
@@ -394,22 +625,46 @@ function VideoAnalysisSection({ sub, setSub, analyses, onLaunch, onOpenAnalysis 
 }) {
   return (
     <div className="p-6 md:p-8 max-w-7xl mx-auto w-full">
-      <h1 className="text-2xl font-black text-white mb-1">Video Analysis</h1>
-      <p className="text-sm mb-6" style={{ color: TEXT_MUTED }}>Upload footage, run a live session, or revisit past analyses.</p>
+      {sub === "hub" && (
+        <>
+          <h1 className="text-2xl font-black text-white mb-1">Video Analysis</h1>
+          <p className="text-sm mb-6" style={{ color: TEXT_MUTED }}>Select the type of sports analysis you want to perform.</p>
+          <SportSelectionHub onSelect={setSub} />
+        </>
+      )}
 
-      <div className="flex items-center gap-1 rounded-xl p-1 mb-6 w-fit" style={{ background: PANEL, border: `1px solid ${BORDER}` }}>
-        {[{ id: "upload", label: "Upload Video", icon: Upload }, { id: "live", label: "Live Camera", icon: Camera }, { id: "history", label: "Analysis History", icon: History }].map(t => (
-          <button key={t.id} onClick={() => setSub(t.id)}
-            className="flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-[12px] font-semibold transition"
-            style={sub === t.id ? { background: NEON_BLUE, color: "#06131F" } : { color: TEXT_MUTED }}>
-            <t.icon className="h-3.5 w-3.5" /> {t.label}
-          </button>
-        ))}
-      </div>
+      {sub === "upload" && (
+        <>
+          <BackToHubButton onBack={() => setSub("hub")} />
+          <div className="flex items-center gap-2 mb-1">
+            <Footprints className="h-5 w-5" style={{ color: NEON_BLUE }} />
+            <h1 className="text-2xl font-black text-white">100m Sprint Analysis</h1>
+          </div>
+          <p className="text-sm mb-6" style={{ color: TEXT_MUTED }}>Upload footage to run the AI Vision sprint analysis pipeline.</p>
+          <UploadTab onLaunch={onLaunch} />
+        </>
+      )}
 
-      {sub === "upload" && <UploadTab onLaunch={onLaunch} />}
-      {sub === "live" && <LiveTab />}
-      {sub === "history" && <HistoryTab analyses={analyses} onOpenAnalysis={onOpenAnalysis} />}
+      {sub === "football" && <FootballAnalysisTab onBack={() => setSub("hub")} />}
+      {sub === "comparison" && <ComparisonEntryTab onBack={() => setSub("hub")} />}
+
+      {sub === "live" && (
+        <>
+          <BackToHubButton onBack={() => setSub("hub")} />
+          <h1 className="text-2xl font-black text-white mb-1">Live Camera</h1>
+          <p className="text-sm mb-6" style={{ color: TEXT_MUTED }}>Run a real-time AI analysis session.</p>
+          <LiveTab />
+        </>
+      )}
+
+      {sub === "history" && (
+        <>
+          <BackToHubButton onBack={() => setSub("hub")} />
+          <h1 className="text-2xl font-black text-white mb-1">Analysis History</h1>
+          <p className="text-sm mb-6" style={{ color: TEXT_MUTED }}>Browse and revisit past AI analyses.</p>
+          <HistoryTab analyses={analyses} onOpenAnalysis={onOpenAnalysis} />
+        </>
+      )}
     </div>
   );
 }
@@ -1226,7 +1481,7 @@ function SettingsSection() {
 
 export function AIVisionAnalyticsPortal({ onBack }: { onBack: () => void }) {
   const [section, setSection] = useState<Section>("dashboard");
-  const [videoSub, setVideoSub] = useState("upload");
+  const [videoSub, setVideoSub] = useState("hub");
   const [analyses, setAnalyses] = useState<AnalysisRow[]>(INITIAL_ANALYSES);
   const [activeAnalysis, setActiveAnalysis] = useState<AnalysisRow | null>(null);
   const [pending, setPending] = useState<PendingUpload | null>(null);
@@ -1234,6 +1489,7 @@ export function AIVisionAnalyticsPortal({ onBack }: { onBack: () => void }) {
   function go(s: Section, sub?: string) {
     setSection(s);
     if (sub) setVideoSub(sub);
+    else if (s === "video-analysis") setVideoSub("hub");
   }
 
   function openAnalysis(row: AnalysisRow) {
