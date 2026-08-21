@@ -25,11 +25,7 @@ type Section =
 
 const NAV: { id: Section; label: string; icon: typeof LayoutDashboard; children?: { id: string; label: string }[] }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "video-analysis", label: "Video Analysis", icon: Video, children: [
-    { id: "upload", label: "Upload Video" },
-    { id: "live", label: "Live Camera" },
-    { id: "history", label: "Analysis History" },
-  ] },
+  { id: "video-analysis", label: "Video Analysis", icon: Video },
   { id: "athlete-tracking", label: "Athlete Tracking", icon: Users },
   { id: "reports", label: "AI Reports", icon: FileBarChart },
   { id: "watch-sync", label: "Smart Watch Sync", icon: Watch },
@@ -1537,17 +1533,6 @@ export function AIVisionAnalyticsPortal({ onBack }: { onBack: () => void }) {
                   <item.icon className="h-4 w-4" />
                   {item.label}
                 </button>
-                {item.children && section === "video-analysis" && (
-                  <div className="ml-6 mt-1 space-y-0.5 mb-1">
-                    {item.children.map(c => (
-                      <button key={c.id} onClick={() => go("video-analysis", c.id)}
-                        className="w-full text-left px-3 h-8 rounded-lg text-[12px] transition"
-                        style={videoSub === c.id ? { color: NEON_GREEN, fontWeight: 700 } : { color: TEXT_MUTED }}>
-                        {c.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
             );
           })}
